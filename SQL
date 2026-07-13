@@ -1,0 +1,43 @@
+WITH
+  order_detail AS (
+    SELECT
+      c.CustomerEmail,
+      c.CustomerCity,
+      o.Date,
+      o.Quantity,
+      o.ProdNumber
+    FROM
+      `orders` o
+    LEFT JOIN
+      `Customers` c
+      USING (CustomerID)
+  ),
+  product_detail AS (
+    SELECT
+      p.ProdName,
+      p.Price,
+      pc.CategoryName,
+      p.ProdNumber
+    FROM
+      `Products` p
+    LEFT JOIN
+      `ProductCategory` pc
+      ON
+        p.Category = pc.CategoryID
+  )
+  
+SELECT
+  o.Date AS order_date,
+  p.CategoryName AS category_name,
+  p.ProdName AS product_name,
+  p.Price AS product_price,
+  o.Quantity AS order_qty,
+  p.Price * o.Quantity AS total_sales,
+  o.CustomerEmail AS cust_email,
+  o.CustomerCity AS cust_city,
+FROM
+  order_detail o
+LEFT JOIN
+  product_detail p
+  USING (ProdNumber)
+ORDER BY order_date ASC
